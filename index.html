@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClinOdonto Planner • Plano de Tratamento</title>
+  <link rel="stylesheet" href="./style.css" />
+
+<link rel="icon" type="image/png" href="./icon.png" />
+<link rel="apple-touch-icon" href="./icon.png" />
+<meta name="theme-color" content="#071018" />
+
+  <!-- jsPDF (CDN) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+<div class="logo">
+  <img src="./icon.png" alt="ClinOdonto Planner" />
+</div>
+
+</div>        <div class="brand-text">
+          <div class="brand-title">ClinOdonto Planner</div>
+          <div class="brand-subtitle">Assistente inteligente para construção de plano de tratamento odontológico</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnReset" title="Limpar tudo">Reset</button>
+        <button class="btn btn-ghost" id="btnDemo" title="Carregar exemplo">Exemplo</button>
+      </div>
+    </header>
+
+    <!-- WELCOME SCREEN -->
+    <main class="screen screen-active" id="screenWelcome" aria-hidden="false">
+      <section class="card">
+        <h1>Bem-vindo 👋</h1>
+        <p class="muted">
+          Cole ou digite o <b>quadro clínico</b> do paciente. Ao clicar em <b>Extrair dados</b>,
+          o app tenta identificar automaticamente dados para Anamnese, Exame Físico e Exames Complementares.
+        </p>
+
+        <label class="label" for="clinicalText">Quadro clínico do paciente</label>
+        <textarea id="clinicalText" class="textarea" rows="12"
+          placeholder="Ex.: Paciente J.M.S., sexo feminino, 42 anos, queixa principal: dor no dente 36 há 3 dias..."></textarea>
+
+        <div class="row">
+          <button class="btn btn-primary" id="btnExtract">Extrair dados</button>
+          <button class="btn btn-secondary" id="btnGoTabs" disabled>Ir para Abas</button>
+        </div>
+
+        <div class="hint">
+          <b>Dica:</b> quanto mais estruturado o texto (idade, sexo, PA, FC, queixa, doenças), melhor a extração.
+        </div>
+      </section>
+
+      
+    </main>
+
+    <!-- TABS SCREEN -->
+    <main class="screen" id="screenTabs" aria-hidden="true">
+      <section class="tabs-header">
+        <div class="tabs">
+          <button class="tab tab-active" data-tab="anamnesis">Anamnese</button>
+          <button class="tab" data-tab="physical">Exame Físico</button>
+          <button class="tab" data-tab="complementary">Exames Complementares</button>
+        </div>
+
+        <div class="tabs-right">
+          <button class="btn btn-secondary" id="btnOpenPlan">Plano de Tratamento</button>
+        </div>
+      </section>
+
+      <!-- TAB: ANAMNESE -->
+      <section class="tabpanel tabpanel-active" id="tab-anamnesis">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Anamnese (extraída)</h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label class="label">Iniciais</label>
+                <input class="input" id="an_initials" placeholder="Ex.: J.M.S." />
+              </div>
+
+              <div class="field">
+                <label class="label">Sexo</label>
+                <select class="input" id="an_sex">
+                  <option value="">—</option>
+                  <option value="Feminino">Feminino</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Outro/Não informado">Outro/Não informado</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="label">Idade</label>
+                <input class="input" id="an_age" placeholder="Ex.: 42" inputmode="numeric" />
+              </div>
+
+              <div class="field">
+                <label class="label">Queixa principal</label>
+                <input class="input" id="an_chiefComplaint" placeholder="Ex.: Dor em 36 há 3 dias" />
+              </div>
+
+          <div class="field full">
+  <label class="label">História Médica</label>
+  <textarea class="textarea" id="an_medHistory" rows="5"
+    placeholder="• Ex.: Hipertensão (em uso de losartana 50 mg/dia)
+• Ex.: Nega diabetes
+• Ex.: Nega alergias"></textarea>
+  <div class="muted small" style="margin-top:6px;">
+    Dica: cada linha começando com <b>•</b> vira um item. Você pode editar livremente.
+  </div>
+</div>
+
+              <div class="field full">
+                <label class="label">História da doença atual (HDA)</label>
+                <textarea class="textarea" id="an_hda" rows="4"></textarea>
+              </div>
+
+              <div class="field full">
+                <label class="label">História buco-dental</label>
+                <textarea class="textarea" id="an_oralHistory" rows="4"></textarea>
+              </div>
+
+              <div class="field full">
+                <label class="label">Outros achados sistêmicos identificados</label>
+                <textarea class="textarea" id="an_otherMedical" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Complemento do dentista</h2>
+            <p class="muted">Use este campo para aprofundar alergias, medicações, comorbidades, hábitos etc.</p>
+            <textarea class="textarea" id="an_dentistNotes" rows="16"
+              placeholder="Ex.: Usa losartana 50mg/dia. Nega alergias. Nega anticoagulantes..."></textarea>
+
+            <div class="divider"></div>
+
+            <h3>Texto original</h3>
+            <p class="muted small">Para conferência e correção rápida.</p>
+            <textarea class="textarea mono" id="an_originalText" rows="10" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: EXAME FÍSICO -->
+      <section class="tabpanel" id="tab-physical">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Exame físico (extraído)</h2>
+
+            <div class="form-grid">
+              <div class="field">
+                <label class="label">PA (mmHg)</label>
+                <input class="input" id="ph_bp" placeholder="Ex.: 120/80" />
+              </div>
+
+              <div class="field">
+                <label class="label">FC (bpm)</label>
+                <input class="input" id="ph_hr" placeholder="Ex.: 78" inputmode="numeric" />
+              </div>
+
+              <div class="field full">
+                <label class="label">Achados odontológicos identificados</label>
+                <textarea class="textarea" id="ph_findings" rows="6"
+                  placeholder="Ex.: cárie em 36, gengivite, sangramento gengival, mobilidade grau I..."></textarea>
+              </div>
+
+              <div class="field full">
+                <label class="label">Observações do dentista</label>
+                <textarea class="textarea" id="ph_notes" rows="6"
+                  placeholder="Ex.: Exame extraoral sem alterações. Intraoral: ..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Odontograma (preenchível)</h2>
+            <p class="muted small">
+              Clique no dente para marcar/alternar: <b>cárie</b>, <b>restauração</b>, <b>ausente</b>.
+              Use o seletor de modo abaixo.
+            </p>
+
+            <div class="row wrap">
+              <div class="segmented" role="group" aria-label="Modo de marcação">
+                <button class="seg btn-mini seg-active" data-mode="carie">Cárie</button>
+                <button class="seg btn-mini" data-mode="restauracao">Restauração</button>
+                <button class="seg btn-mini" data-mode="ausente">Ausente</button>
+                <button class="seg btn-mini" data-mode="limpar">Limpar</button>
+              </div>
+              <div class="pill" id="odoModePill">Modo: Cárie</div>
+            </div>
+
+            <div class="odontogram">
+              <div class="odo-row" id="odo-upper"></div>
+              <div class="odo-sep"></div>
+              <div class="odo-row" id="odo-lower"></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3>Resumo do odontograma</h3>
+            <textarea class="textarea" id="odo_summary" rows="5" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: EXAMES COMPLEMENTARES -->
+      <section class="tabpanel" id="tab-complementary">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Imagens (radiografia / foto)</h2>
+            <p class="muted">
+              Você pode anexar uma imagem (PNG/JPEG) ou usar a câmera no celular (se suportado).
+            </p>
+
+            <div class="row wrap">
+              <label class="btn btn-primary" for="imgInput">Anexar imagem</label>
+              <input id="imgInput" type="file" accept="image/png,image/jpeg,image/jpg" hidden />
+              <label class="btn btn-secondary" for="camInput">Abrir câmera</label>
+              <!-- capture funciona melhor em mobile -->
+              <input id="camInput" type="file" accept="image/*" capture="environment" hidden />
+              <button class="btn btn-ghost" id="btnClearImg">Remover imagem</button>
+            </div>
+
+            <div class="img-preview">
+              <img id="imgPreview" alt="Prévia da imagem" />
+              <div class="img-placeholder" id="imgPlaceholder">
+                Nenhuma imagem anexada ainda.
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="label">Descrição do exame complementar</label>
+            <textarea class="textarea" id="co_notes" rows="8"
+              placeholder="Ex.: RX periapical 36: imagem radiolúcida periapical compatível com..."></textarea>
+          </div>
+
+          <div class="card">
+            <h2>Checklist rápido</h2>
+            <div class="checklist">
+              <label class="check"><input type="checkbox" id="co_rx" /> Radiografia</label>
+              <label class="check"><input type="checkbox" id="co_cbct" /> Tomografia (CBCT)</label>
+              <label class="check"><input type="checkbox" id="co_photo" /> Foto clínica</label>
+              <label class="check"><input type="checkbox" id="co_other" /> Outros</label>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3>Próximo passo</h3>
+            <p class="muted">Quando estiver pronto, clique em <b>Plano de Tratamento</b>.</p>
+            <button class="btn btn-primary big" id="btnOpenPlan2">Plano de Tratamento</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TREATMENT PLAN SCREEN -->
+    <main class="screen" id="screenPlan" aria-hidden="true">
+      <section class="card">
+        <div class="row space-between">
+          <div>
+            <h1>Plano de Tratamento</h1>
+            <p class="muted">Organize por fases. Tudo será incluído no PDF.</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-ghost" id="btnBackTabs">Voltar</button>
+          </div>
+        </div>
+
+        <div class="plan-grid">
+          <div class="card soft">
+            <h2>Fase I — Urgência / Controle de dor e infecção</h2>
+            <textarea class="textarea" id="pl_phase1" rows="6"
+              placeholder="Ex.: controle da dor, drenagem, medicação, orientações..."></textarea>
+          </div>
+
+          <div class="card soft">
+            <h2>Fase II — Adequação do meio / Terapia inicial</h2>
+            <textarea class="textarea" id="pl_phase2" rows="6"
+              placeholder="Ex.: profilaxia, raspagem, remoção de cárie, restaurações provisórias..."></textarea>
+          </div>
+
+          <div class="card soft">
+            <h2>Fase III — Definitiva / Reabilitação</h2>
+            <textarea class="textarea" id="pl_phase3" rows="6"
+              placeholder="Ex.: endodontia, restaurações definitivas, prótese, implante..."></textarea>
+          </div>
+
+          <div class="card soft">
+            <h2>Fase IV — Manutenção / Acompanhamento</h2>
+            <textarea class="textarea" id="pl_phase4" rows="6"
+              placeholder="Ex.: retorno em X dias, manutenção periodontal, reavaliação..."></textarea>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row space-between wrap">
+          <div class="muted small">
+            O PDF inclui: Anamnese + Exame Físico + Complementares + Odontograma (resumo) + Plano por fases.
+          </div>
+          <button class="btn btn-primary big" id="btnGeneratePdf">Gerar Plano de Tratamento (PDF)</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="muted small">© <span id="year"></span> PlanoOdonto — piloto educacional (GitHub Pages)</span>
+      <span class="muted small">Sem backend • Tudo local no navegador</span>
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay" aria-hidden="false">
+  <div class="loading-card">
+    <div class="loading-icon">
+<img src="./icon.png" alt="ClinOdonto Planner" />
+    </div>
+
+    <div class="loading-title">ClinOdonto Planner</div>
+    <div class="loading-subtitle">Assistente inteligente para construção de plano de tratamento odontológico.</div>
+
+    <div class="loading-divider"></div>
+
+    <div class="loading-credits">
+      Desenvolvido por <b>Dr. Paulo de Tarso S. de Macedo</b>, em parceria com o núcleo de tecnologia da informação médica da <b>UCLA</b> (University of California, L.A).
+    </div>
+
+    <div class="loading-rights">All rights reserved</div>
+
+    <div class="loading-spinner" aria-label="Carregando"></div>
+  </div>
+</div>
+</body>
+</html>
